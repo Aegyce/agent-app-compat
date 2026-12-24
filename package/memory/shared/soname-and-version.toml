@@ -1,0 +1,3 @@
+id = "soname-and-version"
+content = "A matching SONAME alone does not guarantee launch readiness; compare required symbol versions with the selected provider's version definitions."
+sanitized = true

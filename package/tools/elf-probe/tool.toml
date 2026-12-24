@@ -1,0 +1,2 @@
+builder = "cc"
+sources = ["elf_probe.c"]

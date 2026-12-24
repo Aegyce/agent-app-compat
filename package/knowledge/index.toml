@@ -1,0 +1,9 @@
+[[entries]]
+id = "abi-baseline"
+path = "knowledge/abi-baseline.json"
+summary = "ELF header, SONAME, symbol version, and Aegyce OS managed Python runtime baseline"
+
+[[entries]]
+id = "adaptation-playbook"
+path = "knowledge/adaptation-playbook.md"
+summary = "Four-stage workflow for diagnosing, adapting, and verifying applications on Aegyce OS"

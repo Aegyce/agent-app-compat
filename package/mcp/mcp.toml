@@ -1,0 +1,4 @@
+[servers.compat-inspector]
+command = "python"
+script = "mcp/servers/compat_mcp.py"
+env_refs = []

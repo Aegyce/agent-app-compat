@@ -1,0 +1,3 @@
+id = "recheck-input"
+content = "Record the application artifact SHA-256 during app-inspect and recheck it before diagnosing, remediating, or verifying a candidate runtime environment."
+sanitized = true

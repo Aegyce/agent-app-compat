@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "target": "Aegyce OS",
+  "workflow_stages": [
+    "app-inspect",
+    "runtime-diagnose",
+    "run-remediate",
+    "launch-verify"
+  ],
+  "elf": {
+    "classes": {"1": 32, "2": 64},
+    "byte_orders": {"1": "little", "2": "big"},
+    "machines": {"3": "x86", "40": "ARM", "62": "x86-64", "183": "AArch64", "243": "RISC-V"}
+  },
+  "shared_libraries": {
+    "consumer_tag": "DT_NEEDED",
+    "provider_tag": "DT_SONAME",
+    "version_prefix": "GLIBC_",
+    "rule": "Compare the required symbol versions with the versions defined by the selected host or side-by-side provider."
+  },
+  "managed_python": {
+    "supported": ["3.11", "3.12", "3.13", "3.14"],
+    "default": "3.12",
+    "shebang_policy": "Bind Python scripts to an explicit managed minor version (3.11-3.14) or invoke them via the managed interpreter; avoid bare python or python3 shebangs."
+  }
+}

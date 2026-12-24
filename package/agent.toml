@@ -1,0 +1,140 @@
+schema_version = "aegyce-agent/1"
+version = "1.0"
+display_name = "AppCompat"
+summary = "Inspect, diagnose, remediate, and verify applications so they run cleanly on the current Aegyce OS system."
+icon = "assets/icon.svg"
+kind = "domain"
+knowledge = "knowledge/index.toml"
+memory = "memory/schema.toml"
+mcp = "mcp/mcp.toml"
+skills = [
+  "app-inspect",
+  "runtime-diagnose",
+  "run-remediate",
+  "launch-verify",
+]
+
+[source]
+namespace = "aesy"
+name = "app-compat"
+architecture = "aegyce-agent-v1"
+
+[routing]
+domains = [
+  "应用运行兼容",
+  "应用兼容",
+  "application runtime compatibility",
+  "application compatibility",
+  "binary compatibility",
+  "ELF ABI",
+  "script runtime",
+  "运行环境适配",
+  "二进制兼容",
+  "依赖排查",
+]
+intents = [
+  "让应用运行",
+  "应用无法启动",
+  "运行环境诊断",
+  "兼容分析",
+  "兼容性分析",
+  "依赖排查",
+  "ABI 检查",
+  "运行适配",
+  "启动验证",
+  "make application run",
+  "application will not start",
+  "diagnose runtime failure",
+  "application compatibility",
+  "runtime dependency analysis",
+  "ELF dependency analysis",
+  "shared library compatibility",
+  "script interpreter check",
+  "Check application compatibility",
+  "Check ELF ABI",
+  "Verify application launch",
+]
+keywords = [
+  "ABI",
+  "ELF",
+  "SONAME",
+  "LD_LIBRARY_PATH",
+  "RPATH",
+  "RUNPATH",
+  "shebang",
+  "interpreter",
+  "依赖",
+  "符号",
+  "动态链接",
+  "启动失败",
+  "运行环境",
+  "dependency",
+  "dependencies",
+  "symbols",
+  "compatibility",
+  "兼容性",
+  "依赖检查",
+  "符号版本",
+  "symbol version",
+  "missing library",
+  "缺少共享库",
+]
+scope = [
+  "共享库",
+  "动态库",
+  "shared library",
+  "shared libraries",
+  "ELF",
+  "可执行程序",
+  "application binary",
+  "executable script",
+  "运行脚本",
+  "应用软件包",
+  "application package",
+  "符号版本",
+  "symbol versions",
+  "动态加载器",
+  "dynamic loader",
+  "解释器",
+  "script interpreter",
+]
+excludes = [
+  "写邮件",
+  "write an email",
+  "制定旅行计划",
+  "plan a trip",
+]
+
+[rules]
+entry = "rules/AGENT.md"
+
+[[rules.conditional]]
+path = "rules/conditional/package-deps.md"
+skill = "run-remediate"
+
+[[hooks]]
+phase = "pre_task"
+script = "hooks/pre_task.py"
+interpreter = "python"
+on_failure = "block"
+
+[[hooks]]
+phase = "pre_finish"
+script = "hooks/pre_finish.py"
+interpreter = "python"
+on_failure = "block"
+
+[runtime]
+required_binaries = ["readelf", "rpm"]
+
+[runtime.python]
+version = "3.12"
+requirements = []
+packages = []
+extra_index_urls = []
+
+[permissions]
+capabilities = []
+
+[session_preferences]
+resume = false
