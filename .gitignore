@@ -9,3 +9,7 @@ __pycache__/
 *.swp
 *.swo
 *~
+
+# Local signing material and package builds
+*.key
+*.agt

@@ -5,10 +5,18 @@ description: Diagnose why an inspected application cannot run on the current Aeg
 
 # runtime-diagnose
 
-Use the runtime-bound Python 3.12 interpreter in isolated mode and the allocated workspace.
+Invoke the packaged `app_compat` tool (`tools/app-compat/app_compat.py`) in the sandbox through `invoke_controlled_tool` using capability `workspace.python` (the runtime executes it with managed Python 3.12 in isolated `-I` mode):
 
-```sh
-"$AEGYCE_AGENT_PYTHON" -I /agent/scripts/app_compat.py --work-dir /workspace runtime-diagnose --sample "$SAMPLE_ID"
+```json
+{
+  "capability": "workspace.python",
+  "job": {
+    "type": "agent_tool",
+    "entry": "tools/app-compat/app_compat.py",
+    "args": ["--work-dir", "/workspace", "runtime-diagnose", "--sample", "<SAMPLE_ID>"]
+  },
+  "paths": ["."]
+}
 ```
 
 Confirm the artifact digest still matches `app-inspect`. Separate static findings — mismatched CPU architecture, missing dynamic loader, missing shared libraries (`SONAME`), missing symbol versions or strong imports, bare or missing script interpreters, and missing or rich package dependencies — from runtime-only behavior (`dlopen` plugins, configuration files, file permissions, and network ports).

@@ -216,20 +216,28 @@ def valid_report(report):
     )
 
 
-def check(path):
-    if not approved_path(path, ("/workspace",)) or not path.endswith(".json"):
-        return False
-    source = Path(path)
-    if source.resolve(strict=True) != source or not source.is_file():
-        return False
-    with source.open("rb") as stream:
-        data = stream.read(MAX_REPORT + 1)
-    return len(data) <= MAX_REPORT and valid_report(json.loads(data))
+def check_reports(files):
+    report_dirs = {path.parent for path in files if path.suffix == ".json"}
+    for path in files:
+        if path.resolve(strict=True) != path or not path.is_file():
+            return False
+        # The tool updates its state database alongside the report.
+        if path.name == "state.sqlite3" and path.parent in report_dirs:
+            continue
+        if path.suffix != ".json":
+            return False
+        with path.open("rb") as stream:
+            data = stream.read(MAX_REPORT + 1)
+        if len(data) > MAX_REPORT or not valid_report(json.loads(data)):
+            return False
+    return True
 
 
 if __name__ == "__main__":
     try:
         _, skill, paths = read_context("pre_finish")
-        sys.exit(0 if (paths or skill not in STAGES) and all(map(check, paths)) else 1)
+        if (not paths and skill in STAGES) or not all(approved_path(p, ("/workspace",)) for p in paths):
+            sys.exit(1)
+        sys.exit(0 if check_reports([Path(p) for p in paths]) else 1)
     except (KeyError, OSError, TypeError, ValueError, RecursionError):
         sys.exit(1)

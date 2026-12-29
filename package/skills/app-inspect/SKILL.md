@@ -5,10 +5,18 @@ description: Inspect a local ELF binary/library, runnable script, local package,
 
 # app-inspect
 
-Use the runtime-bound Python 3.12 interpreter in isolated mode and the allocated workspace.
+Invoke the packaged `app_compat` tool (`tools/app-compat/app_compat.py`) in the sandbox through `invoke_controlled_tool` using capability `workspace.python` (the runtime executes it with managed Python 3.12 in isolated `-I` mode):
 
-```sh
-"$AEGYCE_AGENT_PYTHON" -I /agent/scripts/app_compat.py --work-dir /workspace app-inspect --elf /inputs/sample
+```json
+{
+  "capability": "workspace.python",
+  "job": {
+    "type": "agent_tool",
+    "entry": "tools/app-compat/app_compat.py",
+    "args": ["--work-dir", "/workspace", "app-inspect", "--elf", "/inputs/sample"]
+  },
+  "paths": ["."]
+}
 ```
 
 Supported input modes (choose one):

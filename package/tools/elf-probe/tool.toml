@@ -1,2 +1,5 @@
+name = "elf_probe"
+description = "Read ELF file headers and report class, byte order, and CPU architecture."
 builder = "cc"
 sources = ["elf_probe.c"]
+permissions = ["system.inspect.readonly"]

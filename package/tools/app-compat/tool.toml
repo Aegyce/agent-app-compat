@@ -1,0 +1,67 @@
+name = "app_compat"
+description = "Inspect, diagnose, remediate, and verify local ELF binaries, scripts, and packages against the current Aegyce OS runtime baseline."
+entrypoint = "tools/app-compat/app_compat.py"
+builder = "python"
+sources = ["app_compat.py"]
+permissions = [
+  "system.inspect.readonly",
+  "workspace.read",
+  "workspace.write",
+  "workspace.python",
+]
+
+[input_schema]
+type = "object"
+additionalProperties = false
+required = ["command"]
+
+[input_schema.properties.command]
+type = "string"
+enum = ["app-inspect", "runtime-diagnose", "run-remediate", "launch-verify"]
+description = "Workflow stage subcommand to run."
+
+[input_schema.properties.work_dir]
+type = "string"
+description = "Writable workflow workspace directory (defaults to /workspace)."
+
+[input_schema.properties.package_db]
+type = "string"
+description = "Optional approved read-only package database directory."
+
+[input_schema.properties.elf]
+type = "string"
+description = "Read-only ELF executable or shared library path for app-inspect."
+
+[input_schema.properties.script]
+type = "string"
+description = "Read-only runnable script path for app-inspect."
+
+[input_schema.properties.package]
+type = "string"
+description = "Read-only local package file path for app-inspect."
+
+[input_schema.properties.installed]
+type = "string"
+description = "Installed package name for app-inspect."
+
+[input_schema.properties.sample]
+type = "string"
+description = "Sample ID returned by app-inspect for downstream stages."
+
+[input_schema.properties.library_dir]
+type = "array"
+items = { type = "string" }
+description = "Candidate isolated shared-library directories for launch-verify."
+
+[input_schema.properties.interpreter]
+type = "string"
+description = "Candidate script interpreter path for launch-verify."
+
+[input_schema.properties.smoke_check]
+type = "boolean"
+description = "Run a bounded isolated launch probe during launch-verify."
+
+[input_schema.properties.smoke_arg]
+type = "array"
+items = { type = "string" }
+description = "Optional arguments passed to the smoke check command."

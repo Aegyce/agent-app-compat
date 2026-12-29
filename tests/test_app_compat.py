@@ -16,7 +16,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 PACKAGE = REPO / "package"
-SCRIPT = PACKAGE / "scripts/app_compat.py"
+SCRIPT = PACKAGE / "tools/app-compat/app_compat.py"
 MCP_SERVER = PACKAGE / "mcp/servers/compat_mcp.py"
 STAGES = ("app-inspect", "runtime-diagnose", "run-remediate", "launch-verify")
 
@@ -25,22 +25,56 @@ class PackageStructureTests(unittest.TestCase):
     def test_manifest_skills_rules_and_metadata_align(self):
         manifest = tomllib.loads((PACKAGE / "agent.toml").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema_version"], "aegyce-agent/1")
+        self.assertEqual(manifest["agent_id"], "app-compat")
         self.assertEqual(manifest["version"], "1.0")
         self.assertEqual(manifest["display_name"], "AppCompat")
-        self.assertEqual(manifest["source"]["namespace"], "aesy")
+        self.assertEqual(manifest["source"]["namespace"], "aegyce")
         self.assertEqual(manifest["source"]["name"], "app-compat")
         self.assertEqual(manifest["skills"], list(STAGES))
         self.assertEqual(manifest["runtime"]["python"]["version"], "3.12")
+        self.assertEqual(
+            set(manifest["permissions"]["capabilities"]),
+            {
+                "knowledge.read",
+                "memory.read",
+                "memory.write",
+                "system.inspect.readonly",
+                "workspace.read",
+                "workspace.write",
+                "workspace.python",
+                "system.exec",
+            },
+        )
         for key in ("domains", "intents", "keywords", "scope", "excludes"):
             terms = manifest["routing"][key]
             self.assertLessEqual(len(terms), 48)
             for term in terms:
                 self.assertTrue(1 <= len(term) <= 120)
 
+        self.assertFalse((PACKAGE / "scripts/app_compat.py").exists())
+        tool_dirs = sorted(p.name for p in (PACKAGE / "tools").iterdir() if p.is_dir())
+        self.assertEqual(tool_dirs, ["app-compat", "elf-probe"])
+        app_tool = tomllib.loads((PACKAGE / "tools/app-compat/tool.toml").read_text(encoding="utf-8"))
+        self.assertEqual(app_tool["name"], "app_compat")
+        self.assertEqual(app_tool["builder"], "python")
+        self.assertEqual(app_tool["entrypoint"], "tools/app-compat/app_compat.py")
+        self.assertEqual(app_tool["sources"], ["app_compat.py"])
+        self.assertTrue((PACKAGE / app_tool["entrypoint"]).is_file())
+        elf_tool = tomllib.loads((PACKAGE / "tools/elf-probe/tool.toml").read_text(encoding="utf-8"))
+        self.assertEqual(elf_tool["builder"], "cc")
+        self.assertEqual(elf_tool["sources"], ["elf_probe.c"])
+        self.assertTrue((PACKAGE / "tools/elf-probe/elf_probe.c").is_file())
+
         skill_dirs = sorted(p.name for p in (PACKAGE / "skills").iterdir() if p.is_dir())
         self.assertEqual(skill_dirs, sorted(STAGES))
         for skill in STAGES:
-            self.assertTrue((PACKAGE / "skills" / skill / "SKILL.md").is_file())
+            skill_md = PACKAGE / "skills" / skill / "SKILL.md"
+            self.assertTrue(skill_md.is_file())
+            skill_text = skill_md.read_text(encoding="utf-8")
+            self.assertNotIn("AEGYCE_AGENT_PYTHON", skill_text)
+            self.assertNotIn("/agent/scripts", skill_text)
+            self.assertIn("invoke_controlled_tool", skill_text)
+            self.assertIn("tools/app-compat/app_compat.py", skill_text)
             self.assertTrue((PACKAGE / "skills" / skill / "references/evidence.md").is_file())
 
         conditionals = manifest["rules"]["conditional"]
@@ -254,6 +288,18 @@ class WorkflowTests(unittest.TestCase):
             saved = self.workspace / f"{sample_id}-{stage}.json"
             self.assertTrue(saved.is_file())
             self.assertTrue(self.validate(json.loads(saved.read_text(encoding="utf-8"))))
+
+        check = runpy.run_path(str(PACKAGE / "hooks/pre_finish.py"))["check_reports"]
+        reports = list(self.workspace.glob("*.json"))
+        state = self.workspace / "state.sqlite3"
+        self.assertTrue(check([state, *reports]))
+        self.assertFalse(check([state]))
+        self.assertFalse(check([state, candidate_dir]))
+        other = candidate_dir / state.name
+        other.touch()
+        self.assertFalse(check([other, *reports]))
+        saved.write_text("{}", encoding="utf-8")
+        self.assertFalse(check([state, *reports]))
 
     def test_script_bare_python_diagnosed_remediated_and_verified_with_managed_interpreter(self):
         script = self.workspace / "app_entry.py"

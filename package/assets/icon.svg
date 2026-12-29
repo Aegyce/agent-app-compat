@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v6H4zm10 10h6v6h-6zm-4-7h7v7M7 10v7h7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AppCompat Compatibility Agent">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#121110" stroke="#2A2826" stroke-width="1.5"/>
+  <g fill="none" stroke="#8E8A84" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 21 H42 V36"/>
+    <path d="M22 28 V43 H36"/>
+  </g>
+  <rect x="15" y="15" width="13" height="13" rx="3" fill="#121110" stroke="#F2F2F0" stroke-width="2.5"/>
+  <rect x="36" y="36" width="13" height="13" rx="3" fill="#121110" stroke="#F2F2F0" stroke-width="2.5"/>
+  <rect x="28.5" y="28.5" width="7" height="7" rx="1.8" fill="#E4241B"/>
+</svg>

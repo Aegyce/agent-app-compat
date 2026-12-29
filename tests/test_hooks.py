@@ -44,12 +44,20 @@ class HookTests(unittest.TestCase):
             "pre_task",
             core(
                 "pre_task",
-                paths=["/inputs/app.bin", "/opt/aegyce-python/3.12/bin/python3.12"],
+                paths=["/inputs/app.bin", "/opt/aegyce-python/3.12/bin/python3.12", "/tmp/demo.rpm", "/home/user/app"],
                 skill="app-inspect",
                 skills=["app-inspect"],
             ),
             0,
         )
+
+    def test_runtime_workspace_paths_are_relative_to_the_mount(self):
+        for paths in (["."], ["audit/"], ["audit/report.json"]):
+            self.invoke("pre_task", core("pre_task", paths=paths), 0)
+        self.invoke("pre_task", evolution(paths=["audit/report.json"]), 0)
+        self.invoke("pre_task", core("pre_task", intent="Use /workspace for reports"), 0)
+        for path in ("", 3, "audit/../other", "audit//other", ".ssh/config", "audit/key.pem"):
+            self.invoke("pre_task", core("pre_task", paths=[path]), 1)
 
     def test_rejects_malformed_or_misbound_input(self):
         valid = core("pre_task")

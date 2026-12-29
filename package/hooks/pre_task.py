@@ -10,7 +10,10 @@ from context import approved_path, read_context
 ROOTS = (
     "/inputs",
     "/workspace",
-    "/opt/aegyce-python",
+    "/tmp",
+    "/opt",
+    "/home",
+    "/usr/local",
     "/usr/bin",
     "/usr/lib",
     "/usr/lib64",
@@ -23,7 +26,7 @@ INTENT_PATH = re.compile(r"(?<![\w/])(/[\w.+@%/-]+)", re.ASCII)
 def main():
     intent, _, paths = read_context("pre_task")
     paths = paths + INTENT_PATH.findall(intent)
-    return all(approved_path(path, ROOTS) for path in paths)
+    return all(path == "/workspace" or approved_path(path, ROOTS) for path in paths)
 
 
 if __name__ == "__main__":

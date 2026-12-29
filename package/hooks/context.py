@@ -71,6 +71,10 @@ def read_context(event):
     intent, skill, paths = (context[key] for key in ("intent", "skill", "paths"))
     if (not isinstance(intent, str) or not intent.strip() or len(intent) > 8192
             or SENSITIVE.search(intent) or (skill is not None and (not isinstance(skill, str) or len(skill) > 120))
-            or not isinstance(paths, list) or len(paths) > 32):
+            or not strings(paths) or not all(paths) or len(paths) > 32):
         raise ValueError("invalid compatibility request")
-    return intent, skill, paths
+    # Tool grants and changed files use the runtime's workspace-relative names.
+    return intent, skill, [
+        path if path.startswith("/") else "/workspace/" + ("" if path == "." else path)
+        for path in paths
+    ]

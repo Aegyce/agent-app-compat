@@ -5,10 +5,18 @@ description: Verify an adapted runtime environment against baseline and record b
 
 # launch-verify
 
-Use the runtime-bound Python 3.12 interpreter in isolated mode and the allocated workspace.
+Invoke the packaged `app_compat` tool (`tools/app-compat/app_compat.py`) in the sandbox through `invoke_controlled_tool` using capability `workspace.python` (the runtime executes it with managed Python 3.12 in isolated `-I` mode):
 
-```sh
-"$AEGYCE_AGENT_PYTHON" -I /agent/scripts/app_compat.py --work-dir /workspace launch-verify --sample "$SAMPLE_ID"
+```json
+{
+  "capability": "workspace.python",
+  "job": {
+    "type": "agent_tool",
+    "entry": "tools/app-compat/app_compat.py",
+    "args": ["--work-dir", "/workspace", "launch-verify", "--sample", "<SAMPLE_ID>"]
+  },
+  "paths": ["."]
+}
 ```
 
 Candidate verification options:

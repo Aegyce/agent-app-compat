@@ -9,7 +9,7 @@ AppCompat (`1.0`) is the Aegyce OS domain agent for inspecting, diagnosing, reme
 For a standalone signed `app-compat-1.0.agt` archive, verify its signature against the Aegyce OS publisher trust directory and inspect its descriptor:
 
 ```sh
-agt verify --trust-dir /etc/aegyce-runtime/publishers app-compat-1.0.agt
+agt verify --trust-dir ./trust app-compat-1.0.agt
 agt inspect --json app-compat-1.0.agt
 ```
 
@@ -30,7 +30,7 @@ The `pre_task` hook guards input path scope before execution, and the `pre_finis
 
 Static analysis covers ELF headers, loader paths, `DT_NEEDED` dependencies, symbol versions, strong imports, script shebangs/interpreters, and declared package requirements. Runtime-only behavior such as `dlopen` plugins, custom loader configuration, configuration files, permissions, and network ports must be verified in an isolated target environment.
 
-The local [`compat-inspector`](mcp/mcp.toml) MCP server returns the packaged runtime baseline offline, and the runtime compiles [`elf-probe`](tools/elf-probe/tool.toml) locally on the target machine.
+The local [`compat-inspector`](mcp/mcp.toml) MCP server returns the packaged runtime baseline offline, [`app-compat`](tools/app-compat/tool.toml) executes the four-stage compatibility workflow in isolated Python `3.12`, and the runtime compiles [`elf-probe`](tools/elf-probe/tool.toml) locally on the target machine.
 
 ## License
 

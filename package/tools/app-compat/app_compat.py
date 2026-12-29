@@ -826,8 +826,8 @@ def command(db, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--work-dir", type=Path, required=True,
-        help="writable directory allocated for this workflow",
+        "--work-dir", type=Path, default=Path("/workspace"),
+        help="writable directory allocated for this workflow (default: /workspace)",
     )
     parser.add_argument(
         "--package-db", type=Path,

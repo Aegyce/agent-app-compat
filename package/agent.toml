@@ -1,4 +1,5 @@
 schema_version = "aegyce-agent/1"
+agent_id = "app-compat"
 version = "1.0"
 display_name = "AppCompat"
 summary = "Inspect, diagnose, remediate, and verify applications so they run cleanly on the current Aegyce OS system."
@@ -15,7 +16,7 @@ skills = [
 ]
 
 [source]
-namespace = "aesy"
+namespace = "aegyce"
 name = "app-compat"
 architecture = "aegyce-agent-v1"
 
@@ -39,7 +40,7 @@ intents = [
   "兼容分析",
   "兼容性分析",
   "依赖排查",
-  "ABI 检查",
+  "ABI检查",
   "运行适配",
   "启动验证",
   "make application run",
@@ -134,7 +135,16 @@ packages = []
 extra_index_urls = []
 
 [permissions]
-capabilities = []
+capabilities = [
+  "knowledge.read",
+  "memory.read",
+  "memory.write",
+  "system.inspect.readonly",
+  "workspace.read",
+  "workspace.write",
+  "workspace.python",
+  "system.exec",
+]
 
 [session_preferences]
 resume = false
